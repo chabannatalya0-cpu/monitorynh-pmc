@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моніторинг викладання ПМЦ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an official monitoring form, calm and fast to fill
+   IDEA a printed class report sheet ("відомість") that adds itself up as you type
+   PICTURE live result panel: big quality-of-knowledge figure, level distribution bar, programme execution meters
+   COLOUR white ground, ink #14161a, deep teal #0b5d63 leading, level colours red-amber-teal-deep teal, amber for warnings
+   TYPE Manrope 800 display + Inter text (Cyrillic)
+   LAYOUT laptop: form left, sticky result right; phone: title, result, form, slim sticky bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mut:light-dark(#5a6268,#9aa8ad);--line:light-dark(#dfe3e6,#24323a);--soft:light-dark(#f2f6f6,#13201f);--ac:light-dark(#0b5d63,#5cc3c9);--warn:light-dark(#b25d00,#f0a845);--p1:light-dark(#d9534f,#e07a76);--p2:light-dark(#e8a33d,#f0b95c);--p3:light-dark(#4fa3a6,#5fbfc2);--p4:light-dark(#0b4d52,#9de3e5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 96px}
+header h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:800}
+header p{margin:0;color:var(--mut);max-width:68ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,370px);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:start}
+.sec{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.sec h2{font-size:19px;line-height:1.2;margin:0 0 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.sec h2 span{font:600 14px Inter,sans-serif;color:var(--ac);white-space:nowrap}
+.sec.top{background:var(--soft)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px 16px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut);align-content:start}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+input[type=number]{font-variant-numeric:tabular-nums}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.bad{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--bg))}
+.pair{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 4.5em;gap:10px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.pair:last-child{border-bottom:0}
+.pair b{font-weight:500;align-self:center}
+.pair .pc{font:700 16px Manrope,sans-serif;text-align:right;align-self:center;white-space:nowrap;color:var(--ac)}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lv label{border-radius:10px;padding:8px 10px 10px;border-top:5px solid}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;cursor:pointer;font-size:15px}
+.chips input{width:18px;height:18px;min-height:0;accent-color:var(--ac);margin:0}
+.chips label:has(input:checked){border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--bg))}
+aside{position:sticky;top:16px}
+.res{border:2px solid var(--ac);border-radius:16px;padding:20px}
+.res .cls{font:700 15px Inter,sans-serif;color:var(--mut);min-height:1.5em}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.kpi{background:var(--soft);border-radius:10px;padding:10px}
+.kpi .big{display:block;font-weight:800;font-size:clamp(24px,3vw,30px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi small{font-size:13px;color:var(--mut)}
+.dist{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line)}
+.dist i{display:block;height:100%;transition:width .3s}
+.leg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;font-size:13px;margin-top:8px}
+.leg span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.leg i{width:10px;height:10px;border-radius:2px;flex:none}
+.meter{margin-top:14px;font-size:14px}
+.meter div{display:flex;justify-content:space-between;gap:8px}
+.meter .tr{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}
+.meter .tr i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+.warns{margin:14px 0 0;padding:0;list-style:none;font-size:14px;display:grid;gap:6px}
+.warns li{padding:8px 10px;border-left:4px solid var(--warn);background:var(--soft);border-radius:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--ac);cursor:pointer;background:var(--ac);color:var(--bg)}
+button.ghost{background:transparent;color:var(--ac)}
+button:disabled{opacity:.6;cursor:wait}
+.msg{font-size:14px;color:var(--ac);min-height:1.4em;margin-top:8px}
+.sent{margin-top:14px;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+.sent:empty{display:none}
+.sent ol{margin:6px 0 0;padding-left:1.4em}
+.mbar{display:none}
+footer{margin-top:24px;font-size:13px;color:var(--mut)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 4em}.pair b{grid-column:1/-1}.lv{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--ac);color:var(--bg);font:700 15px Manrope,sans-serif;z-index:5}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Моніторинг стану викладання предметів природничо-математичного циклу</h1>
+<p>Заповніть картку окремо для кожного класу. Успішність, якість знань, середній бал і виконання програми рахуються автоматично. Після надсилання натисніть «Наступний клас»: ваші ПІБ, предмет і період залишаться.</p>
+</header>
+
+<div class="grid">
+<main>
+<section class="sec top">
+<div class="row">
+<label class="f">ПІБ вчителя<input type="text" id="fio" autocomplete="name"></label>
+<label class="f">Предмет<select id="subj"><option value="">—</option><option>Математика</option><option>Алгебра</option><option>Геометрія</option><option>Фізика</option><option>Хімія</option><option>Біологія</option><option>Біологія і екологія</option><option>Географія</option><option>Пізнаємо природу</option><option>Природничі науки (інтегрований курс)</option><option>Інформатика</option><option>Астрономія</option><option>Інше</option></select></label>
+<label class="f">Клас<input type="text" id="cls" placeholder="наприклад, 7-А" maxlength="12"></label>
+<label class="f">Період<select id="per"><option>І семестр 2026/2027</option><option>ІІ семестр 2026/2027</option><option>Рік 2026/2027</option></select></label>
+<label class="f">Формат навчання<select id="fmt"><option>Дистанційний</option><option>Змішаний</option><option>Очний</option></select></label>
+</div>
+</section>
+
+<section class="sec">
+<h2>1. Виконання навчальної програми<span id="h1">—</span></h2>
+<div class="pair"><b>Години</b><label class="f">За планом<input type="number" min="0" inputmode="numeric" id="hp"></label><label class="f">Проведено<input type="number" min="0" inputmode="numeric" id="hf"></label><span class="pc" id="ph">—</span></div>
+<div class="pair"><b>Лабораторні / практичні роботи</b><label class="f">За планом<input type="number" min="0" inputmode="numeric" id="lp"></label><label class="f">Проведено<input type="number" min="0" inputmode="numeric" id="lf"></label><span class="pc" id="pl">—</span></div>
+<div class="pair"><b>Контрольні / діагностувальні роботи</b><label class="f">За планом<input type="number" min="0" inputmode="numeric" id="kp"></label><label class="f">Проведено<input type="number" min="0" inputmode="numeric" id="kf"></label><span class="pc" id="pk">—</span></div>
+</section>
+
+<section class="sec">
+<h2>2. Результати навчання<span id="h2">—</span></h2>
+<div class="row">
+<label class="f">Учнів у класі<input type="number" min="0" inputmode="numeric" id="n"></label>
+<label class="f">З них атестовано<input type="number" min="0" inputmode="numeric" id="att"></label>
+<label class="f">Середній бал (за журналом)<input type="number" min="1" max="12" step="0.01" inputmode="decimal" id="avg" placeholder="рахується сам"></label>
+</div>
+<p style="margin:16px 0 8px;font-size:14px;color:var(--mut)">Кількість учнів за рівнями навчальних досягнень</p>
+<div class="lv">
+<label class="f" style="border-color:var(--p1)">Початковий 1–3<input type="number" min="0" inputmode="numeric" id="l1"></label>
+<label class="f" style="border-color:var(--p2)">Середній 4–6<input type="number" min="0" inputmode="numeric" id="l2"></label>
+<label class="f" style="border-color:var(--p3)">Достатній 7–9<input type="number" min="0" inputmode="numeric" id="l3"></label>
+<label class="f" style="border-color:var(--p4)">Високий 10–12<input type="number" min="0" inputmode="numeric" id="l4"></label>
+</div>
+</section>
+
+<section class="sec">
+<h2>3. Робота з обдарованими учнями</h2>
+<div class="row">
+<label class="f">Учасників олімпіад, конкурсів, МАН<input type="number" min="0" inputmode="numeric" id="ol"></label>
+<label class="f">З них призерів<input type="number" min="0" inputmode="numeric" id="pr"></label>
+</div>
+</section>
+
+<section class="sec">
+<h2>4. Ресурси та умови</h2>
+<p style="margin:0 0 8px;font-size:14px;color:var(--mut)">Цифрові ресурси, які використовуєте</p>
+<div class="chips" id="dig"></div>
+<p style="margin:16px 0 8px;font-size:14px;color:var(--mut)">Як проводите лабораторні та практичні роботи</p>
+<div class="chips" id="lab"></div>
+</section>
+
+<section class="sec">
+<h2>5. Проблеми та пропозиції</h2>
+<div class="row">
+<label class="f">Проблеми, труднощі<textarea id="prob"></textarea></label>
+<label class="f">Пропозиції<textarea id="sugg"></textarea></label>
+</div>
+</section>
+</main>
+
+<aside>
+<div class="res" aria-live="polite">
+<div class="cls" id="title">Предмет і клас не вказано</div>
+<div class="kpis">
+<div class="kpi"><span class="big" id="kq">—</span><small>якість знань</small></div>
+<div class="kpi"><span class="big" id="ku">—</span><small>успішність</small></div>
+<div class="kpi"><span class="big" id="ka">—</span><small>середній бал</small></div>
+</div>
+<div class="dist" id="dist"><i style="background:var(--p1)"></i><i style="background:var(--p2)"></i><i style="background:var(--p3)"></i><i style="background:var(--p4)"></i></div>
+<div class="leg" id="leg"></div>
+<div class="meter"><div><span>Виконання програми (години)</span><b id="mh">—</b></div><div class="tr"><i id="mhi"></i></div></div>
+<div class="meter"><div><span>Лабораторні / практичні</span><b id="ml">—</b></div><div class="tr"><i id="mli"></i></div></div>
+<ul class="warns" id="warns"></ul>
+<div class="btns"><button id="send">Надіслати</button><button class="ghost" id="next">Наступний клас</button></div>
+<div class="msg" id="msg"></div>
+<div class="sent" id="sent"></div>
+</div>
+</aside>
+</div>
+<footer>Успішність — частка атестованих учнів із середнім, достатнім і високим рівнем. Якість знань — частка учнів із достатнім і високим рівнем. Якщо середній бал не вказано, він рахується орієнтовно за серединами рівнів (2, 5, 8, 11).</footer>
+</div>
+
+<div class="mbar"><span id="mb1">Якість —</span><span id="mb2">Успішність —</span></div>
+
+<script>
+{
+/* Адреса веб-застосунку Google Apps Script (закінчується на /exec) */
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwIwQ6iVSDULSD78MEXBRbfv3GBeHOrt0V6ww9GAoSsFeOr9rPTNfMDWjuF3bmYlxzg/exec";
+const KEY="pmc-monitor-v1";
+const DIG=["Google Клас","Google Meet / Zoom","Всеосвіта / На Урок","МІЙ ДІМ / ЦОП","Віртуальні лабораторії (PhET тощо)","Інтерактивні тести","Відеоуроки","Інструменти ШІ"];
+const LAB=["Реальне обладнання","Віртуальні лабораторії","Відеодемонстрації","Домашні експерименти","Не проводяться"];
+const LVN=["Початковий","Середній","Достатній","Високий"];
+const $=id=>document.getElementById(id);
+const num=id=>{const v=$(id).value.trim();return v===""?null:Number(v)};
+const pct=(a,b)=>a!=null&&b?Math.round(a/b*1000)/10:null;
+const fp=v=>v==null?"—":String(v).replace(".",",")+"%";
+$("dig").innerHTML=DIG.map((d,i)=>`<label><input type="checkbox" id="dg${i}" value="${d}">${d}</label>`).join("");
+$("lab").innerHTML=LAB.map((d,i)=>`<label><input type="checkbox" id="lb${i}" value="${d}">${d}</label>`).join("");
+const KEEP=["fio","subj","per","fmt"];
+const FIELDS=["fio","subj","cls","per","fmt","hp","hf","lp","lf","kp","kf","n","att","avg","l1","l2","l3","l4","ol","pr","prob","sugg"];
+let sent=[];
+
+function calc(){
+  const L=["l1","l2","l3","l4"].map(num);const tot=L.reduce((s,v)=>s+(v||0),0);
+  const att=num("att"),n=num("n");
+  const base=att||tot||null;
+  const ok=(L[1]||0)+(L[2]||0)+(L[3]||0);
+  const q=base?pct((L[2]||0)+(L[3]||0),base):null;
+  const u=base?pct(ok,base):null;
+  let avg=num("avg"),est=false;
+  if(avg==null&&tot){avg=Math.round(((L[0]||0)*2+(L[1]||0)*5+(L[2]||0)*8+(L[3]||0)*11)/tot*10)/10;est=true}
+  const ph=pct(num("hf"),num("hp")),pl=pct(num("lf"),num("lp")),pk=pct(num("kf"),num("kp"));
+  return {L,tot,att,n,q,u,avg,est,ph,pl,pk}
+}
+function render(){
+  const c=calc();
+  const s=$("subj").value,k=$("cls").value.trim();
+  $("title").textContent=s||k?`${s||"Предмет?"} · ${k||"клас?"} · ${$("per").value}`:"Предмет і клас не вказано";
+  $("kq").textContent=fp(c.q);$("ku").textContent=fp(c.u);
+  $("ka").textContent=c.avg==null?"—":String(c.avg).replace(".",",")+(c.est?"*":"");
+  const bars=$("dist").children;c.L.forEach((v,i)=>{bars[i].style.width=c.tot?((v||0)/c.tot*100)+"%":"0"});
+  $("leg").innerHTML=LVN.map((l,i)=>`<span><i style="background:var(--p${i+1})"></i>${l}: ${c.L[i]??0}${c.tot?` (${Math.round((c.L[i]||0)/c.tot*100)}%)`:""}</span>`).join("");
+  $("ph").textContent=fp(c.ph);$("pl").textContent=fp(c.pl);$("pk").textContent=fp(c.pk);
+  $("mh").textContent=fp(c.ph);$("ml").textContent=fp(c.pl);
+  $("mhi").style.width=Math.min(c.ph||0,100)+"%";$("mli").style.width=Math.min(c.pl||0,100)+"%";
+  $("h1").textContent=c.ph==null?"—":`години ${fp(c.ph)}`;
+  $("h2").textContent=c.q==null?"—":`якість ${fp(c.q)} · успішність ${fp(c.u)}`;
+  $("mb1").textContent=`Якість ${fp(c.q)}`;$("mb2").textContent=`Успішність ${fp(c.u)}`;
+  const W=[];
+  ["l1","l2","l3","l4","att"].forEach(id=>$(id).classList.remove("bad"));
+  if(c.tot&&c.att!=null&&c.tot!==c.att){W.push(`Сума за рівнями (${c.tot}) не дорівнює кількості атестованих (${c.att}).`);["l1","l2","l3","l4","att"].forEach(id=>$(id).classList.add("bad"))}
+  if(c.att!=null&&c.n!=null&&c.att>c.n){W.push("Атестованих більше, ніж учнів у класі.");$("att").classList.add("bad")}
+  if(c.n!=null&&c.att!=null&&c.att<c.n)W.push(`Не атестовано: ${c.n-c.att} уч. Вкажіть причину в «Проблемах».`);
+  if(c.ph!=null&&c.ph<100)W.push(`Програму за годинами виконано на ${fp(c.ph)}. Вкажіть, як буде скориговано.`);
+  if(c.pl!=null&&c.pl<100)W.push("Проведено не всі лабораторні / практичні роботи.");
+  if(c.L[0])W.push(`Учнів початкового рівня: ${c.L[0]}. Потрібна індивідуальна робота.`);
+  const pr=num("pr"),ol=num("ol");if(pr!=null&&ol!=null&&pr>ol){W.push("Призерів більше, ніж учасників.");$("pr").classList.add("bad")}else $("pr").classList.remove("bad");
+  if(c.est)W.push("* Середній бал орієнтовний. Для точності впишіть бал із журналу.");
+  $("warns").innerHTML=W.map(w=>`<li>${w}</li>`).join("");
+}
+function save(){try{const d={sent};FIELDS.forEach(f=>d[f]=$(f).value);d.dig=DIG.filter((_,i)=>$("dg"+i).checked);d.lab=LAB.filter((_,i)=>$("lb"+i).checked);localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d)return;FIELDS.forEach(f=>{if(d[f]!=null)$(f).value=d[f]});DIG.forEach((x,i)=>$("dg"+i).checked=(d.dig||[]).includes(x));LAB.forEach((x,i)=>$("lb"+i).checked=(d.lab||[]).includes(x));sent=d.sent||[]}catch(e){}}
+function showSent(){const box=$("sent");box.textContent="";if(!sent.length)return;const t=document.createElement("b");t.textContent=`Надіслано: ${sent.length}`;const ol=document.createElement("ol");sent.forEach(s=>{const li=document.createElement("li");li.textContent=s;ol.appendChild(li)});box.append(t,ol)}
+
+document.addEventListener("input",()=>{render();save()});
+document.addEventListener("change",()=>{render();save()});
+
+$("send").addEventListener("click",async()=>{
+  const need=[["fio","ПІБ"],["subj","предмет"],["cls","клас"],["hp","години за планом"],["hf","проведені години"],["att","кількість атестованих"]];
+  const miss=need.filter(([id])=>!$(id).value.trim());
+  if(miss.length){$("msg").textContent="Заповніть: "+miss.map(m=>m[1]).join(", ")+".";$(miss[0][0]).focus();return}
+  const c=calc();
+  if(!c.tot){$("msg").textContent="Вкажіть кількість учнів за рівнями.";$("l1").focus();return}
+  if(c.tot!==c.att){$("msg").textContent="Сума за рівнями має дорівнювати кількості атестованих.";return}
+  const row={fio:$("fio").value.trim(),subj:$("subj").value,cls:$("cls").value.trim(),per:$("per").value,fmt:$("fmt").value,
+    hp:num("hp"),hf:num("hf"),ph:c.ph,lp:num("lp"),lf:num("lf"),kp:num("kp"),kf:num("kf"),n:num("n"),att:c.att,
+    l1:c.L[0]||0,l2:c.L[1]||0,l3:c.L[2]||0,l4:c.L[3]||0,avg:c.avg,u:c.u,q:c.q,ol:num("ol"),pr:num("pr"),
+    dig:DIG.filter((_,i)=>$("dg"+i).checked).join("; "),lab:LAB.filter((_,i)=>$("lb"+i).checked).join("; "),
+    prob:$("prob").value.trim(),sugg:$("sugg").value.trim()};
+  const b=$("send");b.disabled=true;$("msg").textContent="Надсилаю…";
+  try{
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(row)});
+    sent.push(`${row.subj}, ${row.cls}: якість ${fp(row.q)}, успішність ${fp(row.u)}`);save();showSent();
+    $("msg").textContent="Надіслано. Натисніть «Наступний клас», щоб заповнити ще один."
+  }catch(e){$("msg").textContent="Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз."}
+  b.disabled=false});
+
+$("next").addEventListener("click",()=>{
+  FIELDS.filter(f=>!KEEP.includes(f)).forEach(f=>$(f).value="");
+  LAB.forEach((_,i)=>$("lb"+i).checked=false);
+  $("msg").textContent="";save();render();$("cls").focus();window.scrollTo({top:0,behavior:"smooth"})});
+
+load();render();showSent();
+}
+</script>
+</body>
+</html>
